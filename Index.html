@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<script>
+  window.__INITIAL_ID__ = <?!= JSON.stringify(initialId) ?>;
+  window.__WEBAPP_URL__ = <?!= JSON.stringify(webAppUrl) ?>;
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#1B2430; --ink-soft:#4B5562;
+    --paper:#F5F6F2; --card:#FFFFFF; --line:#D9DCD2;
+    --accent:#2C6E5C; --accent-soft:#E4EFEA;
+    --warn:#C7541E; --warn-soft:#FBE9DF;
+    --danger:#A8312A; --danger-soft:#F6E2E0;
+    --gray:#5B6B7A; --gray-soft:#E9ECEE;
+    --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:14px;line-height:1.5;}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .rq-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--card);}
+  .rq-brand{font-family:var(--mono);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;}
+  .rq-brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;}
+  .rq-brand small{display:block;font-weight:400;color:var(--ink-soft);font-size:11px;}
+  .rq-tabs{display:flex;gap:6px;flex-wrap:wrap;}
+  .rq-tab{font-family:var(--sans);font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);cursor:pointer;text-align:center;}
+  .rq-tab small{display:block;font-weight:400;font-size:10px;opacity:.85;}
+  .rq-tab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .rq-main{max-width:1040px;margin:0 auto;padding:18px 18px 60px;}
+  .rq-panel{display:none;} .rq-panel.active{display:block;}
+  h2.rq-h{font-family:var(--mono);font-size:12.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);margin:0 0 12px;font-weight:600;}
+  h2.rq-h small{display:block;text-transform:none;font-family:var(--sans);letter-spacing:0;font-size:11.5px;opacity:.8;margin-top:2px;}
+  .rq-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:680px){.rq-grid{grid-template-columns:1fr;}}
+  .rq-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+  .rq-field label{font-size:12px;font-weight:600;color:var(--ink-soft);}
+  .rq-field label .en{font-weight:400;font-style:italic;color:#8a93a0;}
+  .rq-field .req{color:var(--danger);}
+  .rq-field input,.rq-field select{font-family:var(--sans);font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%;}
+  .rq-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px;}
+  .rq-btn{font-family:var(--sans);font-weight:600;font-size:13.5px;padding:10px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;}
+  .rq-btn.secondary{background:transparent;color:var(--ink);border:1px solid var(--line);}
+  .rq-btn:disabled{opacity:.45;cursor:not-allowed;}
+  .rq-btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .loc-link{font-size:12.5px;color:var(--accent);text-decoration:underline;cursor:pointer;background:none;border:none;padding:0;margin-left:6px;}
+  .legend-bar{display:flex;gap:10px;flex-wrap:wrap;padding:8px 18px;background:#EFF1EC;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);}
+  .legend-item{display:flex;align-items:center;gap:5px;}
+  .legend-dot{width:9px;height:9px;border-radius:3px;display:inline-block;}
+  .label-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:440px;background:#fff;}
+  .label-stripe{height:8px;width:100%;background:var(--ink);}
+  .label-body{padding:18px 20px;}
+  .label-id{font-family:var(--mono);font-size:15px;color:var(--ink-soft);margin-bottom:2px;font-weight:700;letter-spacing:0.03em;}
+  .label-name{font-weight:700;font-size:17px;margin:2px 0 2px;}
+  .label-name .ja{display:block;font-size:14px;font-weight:600;color:var(--ink-soft);}
+  .label-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0;}
+  .label-meta{font-size:12.5px;color:var(--ink-soft);margin-bottom:3px;}
+  .label-qr{display:flex;justify-content:center;padding:10px 0 4px;}
+  .label-perf{border-top:2px dashed var(--line);margin:14px 0 0;position:relative;}
+  .label-perf::before,.label-perf::after{content:'';width:14px;height:14px;border-radius:50%;background:var(--paper);border:1px solid var(--line);position:absolute;top:-8px;}
+  .label-perf::before{left:-7px;} .label-perf::after{right:-7px;}
+  .label-foot{padding:10px 20px 16px;font-family:var(--mono);font-size:11px;color:var(--ink-soft);display:flex;justify-content:space-between;}
+  .pill{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;gap:4px;}
+  .pill-plain{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--gray-soft);color:var(--ink-soft);}
+  .pill-ok{background:var(--accent-soft);color:var(--accent);} .pill-soon{background:var(--warn-soft);color:var(--warn);} .pill-expired{background:var(--danger-soft);color:var(--danger);}
+  .scan-box{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px;}
+  .scan-input{flex:1;min-width:240px;font-family:var(--mono);font-size:18px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:8px;}
+  .scan-hint{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+  .rq-empty{border:1px dashed var(--line);border-radius:10px;padding:28px 18px;text-align:center;color:var(--ink-soft);font-size:13.5px;}
+  table.rq-table{width:100%;border-collapse:collapse;font-size:13px;}
+  table.rq-table th{text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid var(--line);padding:8px 8px;white-space:nowrap;}
+  table.rq-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  table.rq-table tr:hover td{background:var(--accent-soft);}
+  .mono-id{font-family:var(--mono);font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .row-link{cursor:pointer;}
+  tr.row-done{color:var(--gray);background:#F4F4F2;}
+  tr.row-done .mono-id, tr.row-done td{color:var(--gray);}
+  tr.row-done:hover td{background:#ECECE8;}
+  .done-check{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-soft);justify-content:center;}
+  .done-check input{width:auto;cursor:pointer;}
+  .alert-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .alert-chip{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;border:1px solid transparent;}
+  .alert-chip.danger{background:var(--danger-soft);color:var(--danger);} .alert-chip.warn{background:var(--warn-soft);color:var(--warn);}
+  .view-toggle{display:flex;gap:6px;margin-bottom:14px;}
+  .view-toggle button{font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;}
+  .view-toggle button.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--gray-soft);border-radius:999px;padding:5px 10px;font-size:12px;margin:3px 4px 3px 0;}
+  .chip button{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:12px;padding:0;line-height:1;}
+  .loc-col{flex:1;min-width:180px;} .loc-col h3{font-size:12.5px;margin:0 0 8px;font-family:var(--mono);color:var(--ink-soft);}
+  .loc-add{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;} .loc-add input{flex:1;min-width:80px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:13px;}
+  #rq-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;font-size:13.5px;z-index:999;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center;}
+  #rq-toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+  #rq-modal-overlay{position:fixed;inset:0;background:rgba(27,36,48,0.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:998;}
+  #rq-modal-overlay.show{display:flex;}
+  #rq-modal{background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:22px 24px;}
+  .rq-modal-close{float:right;background:none;border:none;font-size:18px;cursor:pointer;color:var(--ink-soft);}
+  .small-link{font-size:12px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;background:none;border:none;padding:0;}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid #cdd3cb;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .map-wrap{position:relative;display:block;width:100%;max-width:760px;min-height:120px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f2f3ef;}
+  .map-wrap img{width:100%;display:block;cursor:crosshair;min-height:120px;object-fit:contain;background:#f2f3ef;}
+  .map-error{padding:18px;font-size:12.5px;color:var(--ink-soft);text-align:center;}
+  .map-pin{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--danger);border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(168,49,42,.3);}
+  .map-pin.highlight{background:var(--accent);width:20px;height:20px;box-shadow:0 0 0 4px rgba(44,110,92,.35);}
+  .map-pin-label{position:absolute;transform:translate(-50%, 4px);font-size:10.5px;background:#1B2430;color:#fff;padding:1px 5px;border-radius:4px;white-space:nowrap;}
+</style>
+</head>
+<body>
+
+<div class="rq-topbar">
+  <div class="rq-brand"><span class="dot"></span>REAGENT, ANTI-BODY, VIRUS<small>薬品管理 / Reagent Management System</small></div>
+  <div class="rq-tabs">
+    <button class="rq-tab active" data-tab="register">新規登録<small>Register</small></button>
+    <button class="rq-tab" data-tab="usage">使用記録<small>Usage</small></button>
+    <button class="rq-tab" data-tab="inventory">在庫一覧<small>Inventory</small></button>
+    <button class="rq-tab" data-tab="settings">設定<small>Settings</small></button>
+  </div>
+</div>
+<div class="legend-bar" id="legend-bar"></div>
+
+<div class="rq-main">
+
+  <section class="rq-panel active" id="panel-register">
+    <h2 class="rq-h">搬入時の新規登録<small>Register a reagent on intake</small></h2>
+    <div class="rq-card">
+      <form id="form-register">
+        <div class="rq-field" style="background:#fafaf8;border:1px solid var(--line);border-radius:8px;padding:12px;">
+          <label>既存の薬品から選択（任意） <span class="en">Prefill from an already-registered drug — avoids spelling/name drift</span></label>
+          <select id="r-prefill"><option value="">— 新規の薬品 / new drug —</option></select>
+        </div>
+        <div class="rq-grid">
+          <div class="rq-field"><label>薬品名（日本語） <span class="en">Name (Japanese)</span></label>
+            <input type="text" id="r-nameja" list="dl-nameja" placeholder="例：パラホルムアルデヒド"></div>
+          <div class="rq-field"><label>薬品名（英語） <span class="en">Name (English)</span> <span class="req">*</span></label>
+            <input type="text" id="r-nameen" list="dl-nameen" required placeholder="e.g. Paraformaldehyde"></div>
+          <div class="rq-field"><label>略称（任意） <span class="en">Abbreviation</span></label>
+            <input type="text" id="r-abbr" list="dl-abbr" placeholder="例：PFA, EtOH"></div>
+          <div class="rq-field"><label>CAS番号 <span class="en">CAS No.</span></label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="r-cas" list="dl-cas" style="flex:1;">
+              <button type="button" class="rq-btn secondary" id="r-cas-lookup" style="white-space:nowrap;padding:9px 12px;">検索/Lookup</button>
+            </div>
+            <div class="scan-hint" id="r-cas-result"></div>
+          </div>
+          <div class="rq-field"><label>型番/カタログ番号 <span class="en">Catalog No.</span></label>
+            <input type="text" id="r-catalog" list="dl-catalog"></div>
+          <div class="rq-field"><label>ロット番号 <span class="en">Lot No.</span></label>
+            <input type="text" id="r-lot"></div>
+          <div class="rq-field"><label>購入元/メーカー <span class="en">Supplier</span></label>
+            <input type="text" id="r-supplier" list="dl-supplier"></div>
+          <div class="rq-field"><label>登録者 <span class="en">Registrant</span> <span class="req">*</span></label>
+            <input type="text" id="r-registrant" list="dl-registrant" required placeholder="氏名 / Name"></div>
+        </div>
+        <datalist id="dl-nameja"></datalist><datalist id="dl-nameen"></datalist><datalist id="dl-abbr"></datalist>
+        <datalist id="dl-cas"></datalist><datalist id="dl-catalog"></datalist><datalist id="dl-supplier"></datalist>
+        <datalist id="dl-registrant"></datalist>
+
+        <div class="rq-grid">
+          <div class="rq-field"><label>種別（IDに使われます） <span class="en">Category — used in the ID</span> <span class="req">*</span></label>
+            <select id="r-category" required></select></div>
+          <div class="rq-field" id="dangerclass-field" style="display:none;"><label>危険物の類 <span class="en">Dangerous goods class</span></label>
+            <select id="r-dangerclass">
+              <option value="">類を選択 / Select class</option>
+              <option>第1類</option><option>第2類</option><option>第3類</option>
+              <option>第4類</option><option>第5類</option><option>第6類</option>
+            </select></div>
+        </div>
+
+        <div class="rq-grid">
+          <div class="rq-field"><label>建物 <span class="en">Building</span> <span class="req">*</span></label><select id="r-building" required></select></div>
+          <div class="rq-field"><label>室番号 <span class="en">Room No.</span></label><select id="r-room"></select></div>
+          <div class="rq-field"><label>場所 <span class="en">Location detail</span> <span class="req">*</span></label>
+            <select id="r-place" required></select><button type="button" class="loc-link" id="r-map-link">📍地図で見る / View map</button></div>
+          <div class="rq-field"><label>保存温度 <span class="en">Storage temperature</span></label>
+            <select id="r-storagetemp">
+              <option value="">指定なし / not set</option>
+              <option value="室温">室温 / Room temp</option>
+              <option value="4℃">4℃</option>
+              <option value="-20℃">-20℃</option>
+              <option value="-80℃">-80℃</option>
+            </select></div>
+          <div class="rq-field"><label>搬入日 <span class="en">Received date</span> <span class="req">*</span></label><input type="date" id="r-received" required></div>
+          <div class="rq-field"><label>有効期限 <span class="en">Expiry date</span></label><input type="date" id="r-expiry"></div>
+          <div class="rq-field"><label>初期量 <span class="en">Initial amount</span> <span class="req">*</span></label><input type="number" id="r-amount" step="any" min="0" required></div>
+          <div class="rq-field"><label>単位 <span class="en">Unit</span> <span class="req">*</span></label>
+            <select id="r-unit" required>
+              <option>g</option><option>kg</option><option>mg</option><option>mL</option><option>L</option><option>µL</option>
+              <option>本</option><option>個</option><option>枚</option><option>mol</option>
+            </select></div>
+        </div>
+        <div class="rq-field"><label>備考 <span class="en">Notes</span></label><input type="text" id="r-note"></div>
+        <div class="rq-btn-row">
+          <button type="submit" class="rq-btn" id="r-submit">登録してQRを発行 / Register &amp; issue QR</button>
+          <button type="reset" class="rq-btn secondary">入力をクリア / Clear</button>
+        </div>
+      </form>
+    </div>
+    <div id="register-result"></div>
+  </section>
+
+  <section class="rq-panel" id="panel-usage">
+    <h2 class="rq-h">使用記録<small>Record usage</small></h2>
+    <div class="rq-card">
+      <div class="scan-box">
+        <div style="flex:1;min-width:240px;">
+          <input list="rq-datalist" class="scan-input" id="scan-input"
+            placeholder="ID または番号を入力してEnter / Enter ID or number" autocomplete="off">
+          <datalist id="rq-datalist"></datalist>
+          <div class="scan-hint">例：「7」のように番号をそのまま入力してください。<br>Just type the ID number, e.g. "7".</div>
+        </div>
+      </div>
+      <div id="usage-found"></div>
+    </div>
+  </section>
+
+  <section class="rq-panel" id="panel-inventory">
+    <h2 class="rq-h">在庫一覧<small>Inventory</small></h2>
+    <div id="alert-bar" class="alert-bar"></div>
+    <div class="rq-card">
+      <div class="view-toggle">
+        <button class="active" id="view-list">個別表示 / By bottle</button>
+        <button id="view-group">薬品別サマリー / By drug (totals)</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px;">
+        <input type="text" id="inv-search" placeholder="薬品名・ID・保管場所で検索 / search"
+          style="flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;">
+        <button class="rq-btn secondary" id="btn-sort-id">ID昇順 ▲ / ID ascending</button>
+        <button class="rq-btn secondary" id="btn-export-report">年次報告シートを作成 / Build annual report sheet</button>
+        <button class="rq-btn secondary" id="btn-refresh">更新 / Refresh</button>
+      </div>
+      <div id="inv-table-wrap"></div>
+    </div>
+  </section>
+
+  <section class="rq-panel" id="panel-settings">
+    <h2 class="rq-h">区分（種別）管理<small>Manage categories used for IDs</small></h2>
+    <div class="rq-card">
+      <div id="cat-chips"></div>
+      <div class="loc-add">
+        <input type="text" id="cat-code" placeholder="コード / code (例: AB)" style="max-width:90px;">
+        <input type="text" id="cat-ja" placeholder="日本語名">
+        <input type="text" id="cat-en" placeholder="English name">
+        <button class="rq-btn secondary" id="cat-add" style="padding:7px 12px;">追加/Add</button>
+      </div>
+    </div>
+
+    <h2 class="rq-h">保管場所マスタ管理<small>Manage location dropdown lists</small></h2>
+    <div class="rq-card">
+      <div style="display:flex;gap:24px;flex-wrap:wrap;">
+        <div class="loc-col" id="loc-Building"></div>
+        <div class="loc-col" id="loc-Room"></div>
+        <div class="loc-col" id="loc-Place"></div>
+      </div>
+    </div>
+
+    <h2 class="rq-h">フロアマップ<small>Floor maps — see where Fridge#3 etc. actually is</small></h2>
+    <div class="rq-card">
+      <div class="rq-grid">
+        <div class="rq-field"><label>建物 / Building</label><select id="map-building"></select></div>
+        <div class="rq-field"><label>室番号 / Room</label><select id="map-room"></select></div>
+      </div>
+      <div class="rq-field"><label>見取り図をアップロード <span class="en">Upload a floor plan image — drag &amp; drop or click</span></label>
+        <div id="map-dropzone" style="border:2px dashed var(--line);border-radius:8px;padding:24px;text-align:center;cursor:pointer;background:#fafaf8;">
+          <div id="map-dropzone-text">画像をここにドラッグ＆ドロップ、またはクリックして選択<br>Drag &amp; drop an image here, or click to choose a file</div>
+        </div>
+        <input type="file" id="map-file-input" accept="image/*" style="display:none;">
+      </div>
+      <div class="scan-hint">※ <strong>JPGまたはPNG画像</strong>のみ対応です（PDF不可）。自動的に縮小・圧縮してスプレッドシートに保存します。<br><strong>JPG or PNG only</strong> (no PDF). Automatically resized &amp; compressed before saving.</div>
+
+      <div class="rq-field" style="margin-top:14px;"><label>または画像URLを直接指定（任意） <span class="en">Or paste an image URL instead (optional)</span></label>
+        <input type="text" id="map-url" placeholder="https://..."></div>
+      <div class="rq-btn-row"><button class="rq-btn secondary" id="map-save">URLを保存 / Save URL</button></div>
+      <div class="scan-hint">画像を保存後、下に表示される画像をクリックすると、その位置に保管場所（Place）のピンを置けます。<br>After saving, click anywhere on the image below to drop a pin for a Place.</div>
+      <div id="map-editor" style="margin-top:12px;"></div>
+    </div>
+
+    <h2 class="rq-h">研究室メンバー管理<small>Lab members allowed to access this app</small></h2>
+    <div class="rq-card">
+      <div id="mem-chips"></div>
+      <div class="loc-add">
+        <input type="text" id="mem-email" placeholder="メールアドレス / email">
+        <button class="rq-btn secondary" id="mem-add" style="padding:7px 12px;">追加/Add</button>
+      </div>
+      <div class="scan-hint">ここにないメールアドレスでアクセスした場合、「アクセス権がありません」と表示されます。デプロイのアクセス設定は「組織内のユーザーのみ」のままにしてください（学外の人がそもそも開けないようにするため）。<br>Anyone not listed here sees an "Access denied" page. Keep the deployment's access setting as "Anyone within your organization" so people outside the university can't reach it at all.</div>
+    </div>
+
+    <h2 class="rq-h">管理者権限<small>Admins — only these accounts can see and use this Settings tab</small></h2>
+    <div class="rq-card">
+      <div id="adm-chips"></div>
+      <div class="loc-add">
+        <input type="text" id="adm-email" placeholder="メールアドレス / email">
+        <button class="rq-btn secondary" id="adm-add" style="padding:7px 12px;">追加/Add</button>
+      </div>
+      <div class="scan-hint">この一覧にあるメールアドレスの人だけが「設定」タブを見られます（他のメンバーには表示されません）。サーバー側でも管理者以外の変更操作は拒否されるので、設定画面のURLを直接知っていても変更はできません。<br>Only these emails can see and use the Settings tab. Changes are also rejected on the server for non-admins, so this isn't just a UI-level restriction.</div>
+    </div>
+
+    <h2 class="rq-h">区分コードの凡例<small>Category legend</small></h2>
+    <div class="rq-card" id="legend-detail"></div>
+  </section>
+
+</div>
+
+<div id="rq-toast"></div>
+<div id="rq-modal-overlay"><div id="rq-modal"></div></div>
+
+<script>
+(function(){
+  let db = { reagents: {}, locations: { Building: [], Room: [], Place: [] }, categories: [], members: [], admins: [], isAdmin: false, maps: [], pins: [] };
+
+  function catInfo(code){
+    return db.categories.find(c=>c.Code===code) || { Code:code, LabelJA:code, LabelEN:code };
+  }
+  function pillHtml(code){
+    const c = catInfo(code);
+    return '<span class="pill-plain">' + esc(code) + esc(c.LabelJA) + '</span>';
+  }
+
+  function renderLegend(){
+    document.getElementById('legend-bar').innerHTML = db.categories.map(c=>
+      '<span class="legend-item">' + esc(c.Code) + esc(c.LabelJA) + ' / ' + esc(c.LabelEN) + '</span>'
+    ).join('');
+    const catRows = db.categories.map(c=>
+      '<tr><td>' + pillHtml(c.Code) + '</td><td>' + esc(c.LabelJA) + '</td><td>' + esc(c.LabelEN) + '</td></tr>'
+    ).join('');
+    document.getElementById('legend-detail').innerHTML = `
+      <table class="rq-table"><thead><tr><th>コード</th><th>日本語</th><th>English</th></tr></thead>
+      <tbody>${catRows}</tbody></table>
+      <div class="scan-hint" style="margin-top:10px;">IDは登録順の通し番号です（例：7）。区分は別途「D劇物」のようにコード＋名称で表示されます。<br>IDs are a simple running number in registration order (e.g. "7"). The category is shown separately as a code+label, e.g. "D劇物".</div>
+    `;
+  }
+
+  function toast(msg){
+    const el = document.getElementById('rq-toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 2800);
+  }
+  function todayStr(){ return new Date().toISOString().slice(0,10); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function daysUntil(dateStr){ if(!dateStr) return null; return Math.round((new Date(dateStr)-new Date(todayStr()))/86400000); }
+  function expiryStatus(dateStr){
+    const d = daysUntil(dateStr);
+    if(d===null) return {label:'期限未設定 / no expiry', cls:'ok'};
+    if(d<0) return {label:`期限切れ ${-d}日 / expired`, cls:'expired'};
+    if(d<=30) return {label:`期限間近 残り${d}日 / soon`, cls:'soon'};
+    return {label:'正常 / OK', cls:'ok'};
+  }
+  function lowStock(r){ return r.done ? false : (r.initialAmount ? (r.currentAmount/r.initialAmount)<=0.15 : false); }
+  function groupKey(r){ return (r.abbr&&r.abbr.trim()) ? r.abbr.trim().toLowerCase() : (r.nameEn||r.nameJa||'').trim().toLowerCase(); }
+  function displayName(r){ return r.nameJa ? `${r.nameEn||''}${r.nameEn?' / ':''}${r.nameJa}` : (r.nameEn||'(no name)'); }
+
+  function normalize(raw){
+    db.reagents = {};
+    raw.reagents.forEach(o=>{
+      db.reagents[o.ID] = {
+        id:o.ID, nameEn:o.NameEN, nameJa:o.NameJA, abbr:o.Abbr, cas:o.CAS, catalog:o.Catalog, lot:o.Lot, supplier:o.Supplier,
+        category:o.Category, dangerClass:o.DangerClass, building:o.Building, room:o.Room, place:o.Place, storageTemp:o.StorageTemp,
+        receivedDate:o.ReceivedDate, expiryDate:o.ExpiryDate,
+        initialAmount:parseFloat(o.InitialAmount)||0, currentAmount:parseFloat(o.CurrentAmount)||0, unit:o.Unit,
+        registrant:o.Registrant, serial:o.Serial, drugSerial:o.DrugSerial, done:!!o.Done, note:o.Note,
+        logs:(o.logs||[]).map(l=>({date:l.Date,user:l.User,amount:l.Amount,remainingAfter:l.RemainingAfter,note:l.Note,ts:l.Timestamp}))
+      };
+    });
+    db.locations = raw.locations;
+    db.categories = raw.categories;
+    db.members = raw.members;
+    db.admins = raw.admins || [];
+    db.isAdmin = !!raw.isAdmin;
+  }
+
+  function loadAll(cb){
+    google.script.run.withSuccessHandler(rawStr=>{
+      let raw; try{ raw = JSON.parse(rawStr); }catch(e){ raw = null; }
+      if(!raw || !raw.reagents){
+        console.error('getAllData returned an unexpected value:', rawStr);
+        toast('サーバーから空の応答が返ってきました。 / Empty response from server.');
+        return;
+      }
+      normalize(raw);
+      renderLegend();
+      if(cb) cb();
+    }).withFailureHandler(err=> toast('読み込みエラー / Load error: ' + (err.message||err)))
+      .getAllData();
+  }
+
+  function fillLocationSelects(){
+    const b = document.getElementById('r-building'), r = document.getElementById('r-room'), p = document.getElementById('r-place');
+    b.innerHTML = db.locations.Building.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('') || '<option value="">(なし/none)</option>';
+    r.innerHTML = '<option value="">—</option>' + db.locations.Room.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    p.innerHTML = db.locations.Place.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('') || '<option value="">(なし/none)</option>';
+  }
+  function fillCategorySelect(){
+    const sel = document.getElementById('r-category');
+    const current = sel.value;
+    sel.innerHTML = db.categories.map(c=>`<option value="${esc(c.Code)}">${esc(c.Code)} — ${esc(c.LabelJA)} / ${esc(c.LabelEN)}</option>`).join('');
+    if(db.categories.some(c=>c.Code===current)) sel.value = current;
+  }
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.rq-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.rq-tab').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.rq-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+      if(btn.dataset.tab === 'inventory') loadAll(renderInventory);
+      if(btn.dataset.tab === 'settings') loadAll(()=>{ renderSettings(); loadMaps(); });
+      if(btn.dataset.tab === 'register') loadAll(()=>{ populateRegisterHelpers(); fillCategorySelect(); });
+      if(btn.dataset.tab === 'usage'){ refreshDatalist(); setTimeout(()=>document.getElementById('scan-input').focus(), 50); }
+    });
+  });
+
+  document.getElementById('r-category').addEventListener('change', e=>{
+    document.getElementById('dangerclass-field').style.display = (e.target.value === 'K') ? 'block' : 'none';
+  });
+
+  // ---------- register: prefill & datalists ----------
+  function populateRegisterHelpers(){
+    const groups = {};
+    Object.values(db.reagents).forEach(r=>{
+      const key = groupKey(r);
+      if(!groups[key] || (r.drugSerial||0) > (groups[key].drugSerial||0)) groups[key] = r;
+    });
+    const sel = document.getElementById('r-prefill');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">— 新規の薬品 / new drug —</option>' +
+      Object.keys(groups).sort((a,b)=>a.localeCompare(b,'ja')).map(k=>{
+        const r = groups[k];
+        return `<option value="${esc(k)}">${esc(r.abbr||r.nameEn)}${r.nameJa?' / '+esc(r.nameJa):''}</option>`;
+      }).join('');
+    if(Object.prototype.hasOwnProperty.call(groups, current)) sel.value = current;
+
+    const fill = (dlId, values) => {
+      const uniq = [...new Set(values.filter(Boolean))];
+      document.getElementById(dlId).innerHTML = uniq.map(v=>`<option value="${esc(v)}">`).join('');
+    };
+    const all = Object.values(db.reagents);
+    fill('dl-nameen', all.map(r=>r.nameEn));
+    fill('dl-nameja', all.map(r=>r.nameJa));
+    fill('dl-abbr', all.map(r=>r.abbr));
+    fill('dl-cas', all.map(r=>r.cas));
+    fill('dl-catalog', all.map(r=>r.catalog));
+    fill('dl-supplier', all.map(r=>r.supplier));
+    fill('dl-registrant', all.map(r=>r.registrant));
+
+    sel._groups = groups;
+  }
+  document.getElementById('r-cas-lookup').addEventListener('click', ()=>{
+    const cas = document.getElementById('r-cas').value.trim();
+    const resultEl = document.getElementById('r-cas-result');
+    if(!cas){ toast('CAS番号を入力してください。 / Enter a CAS number first.'); return; }
+    const btn = document.getElementById('r-cas-lookup');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+    resultEl.textContent = '検索中… / Looking up…';
+    google.script.run.withSuccessHandler(str=>{
+      btn.disabled = false; btn.textContent = '検索/Lookup';
+      const res = JSON.parse(str);
+      if(!res.found){
+        let dbgHtml = '見つかりませんでした。 / Not found.';
+        if(res.debug && res.debug.length){
+          dbgHtml += '<div style="margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--ink-soft);">' +
+            res.debug.map(d=> esc(d.label) + ': ' + (d.code!==undefined ? ('HTTP '+d.code) : '') + (d.error ? (' error: '+esc(d.error)) : '') + (d.body ? ('<br>' + esc(d.body)) : '')).join('<hr style="margin:4px 0;border-color:var(--line);">') +
+            '</div>';
+        }
+        resultEl.innerHTML = dbgHtml;
+        return;
+      }
+      const nameEnField = document.getElementById('r-nameen');
+      if(!nameEnField.value.trim()) nameEnField.value = res.nameEn;
+      let html = 'PubChemで見つかりました： ' + esc(res.nameEn) + (res.formula ? ('　分子式/Formula: ' + esc(res.formula)) : '');
+      if(res.ghs && (res.ghs.signal || (res.ghs.hazards && res.ghs.hazards.length))){
+        const hazardsHtml = (res.ghs.hazards||[]).map(h=> '<li>' + esc(h) + '</li>').join('');
+        html += '<div style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fafaf8;">' +
+          '<strong>⚠ GHS危険性情報（参考情報） / GHS hazard info (reference only)</strong>' +
+          (res.ghs.signal ? ('<br>信号語/Signal word: ' + esc(res.ghs.signal)) : '') +
+          (hazardsHtml ? ('<ul style="margin:6px 0 0 18px;padding:0;">' + hazardsHtml + '</ul>') : '') +
+          '<div style="margin-top:6px;color:var(--ink-soft);">出典: PubChem（海外のGHS分類データ）。<strong>日本の毒物及び劇物取締法・消防法等の指定リストと必ずしも一致しません。</strong>区分は必ずこちらの情報だけで判断せず、SDS（安全データシート）等で確認の上、手動で選択してください。<br>' +
+          'Source: PubChem (international GHS classification data). <strong>This does not necessarily match the substance lists designated in Japan under the Poisonous and Deleterious Substances Control Act or the Fire Service Act.</strong> Please verify against the SDS and select the category manually.</div>' +
+          '</div>';
+      }
+      html += '<div style="margin-top:6px;">日本語名は自動入力されません。ご確認の上、手動で入力してください。<br>Japanese name is not auto-filled — please enter it yourself.</div>';
+      resultEl.innerHTML = html;
+    }).withFailureHandler(err=>{
+      btn.disabled = false; btn.textContent = '検索/Lookup';
+      resultEl.textContent = 'エラー / Error: ' + (err.message||err);
+    }).lookupCas(cas);
+  });
+  document.getElementById('r-prefill').addEventListener('change', e=>{
+    const groups = e.target._groups || {};
+    const r = groups[e.target.value];
+    if(!r) return;
+    document.getElementById('r-nameen').value = r.nameEn || '';
+    document.getElementById('r-nameja').value = r.nameJa || '';
+    document.getElementById('r-abbr').value = r.abbr || '';
+    document.getElementById('r-cas').value = r.cas || '';
+    document.getElementById('r-catalog').value = r.catalog || '';
+    document.getElementById('r-supplier').value = r.supplier || '';
+    document.getElementById('r-unit').value = r.unit || 'g';
+    document.getElementById('r-category').value = r.category || '';
+    document.getElementById('dangerclass-field').style.display = (r.category === 'K') ? 'block' : 'none';
+    document.getElementById('r-dangerclass').value = r.dangerClass || '';
+    toast('既存の薬品情報を反映しました。ロット・量・場所・日付はこのボトル用に入力してください。');
+  });
+
+  // ---------- register ----------
+  document.getElementById('r-received').value = todayStr();
+
+  document.getElementById('form-register').addEventListener('reset', ()=>{
+    document.getElementById('r-cas-result').textContent = '';
+  });
+  document.getElementById('form-register').addEventListener('submit', e=>{
+    e.preventDefault();
+    const nameEn = document.getElementById('r-nameen').value.trim();
+    const amount = parseFloat(document.getElementById('r-amount').value);
+    const category = document.getElementById('r-category').value;
+    if(!nameEn || isNaN(amount) || !category){ toast('必須項目を入力してください。 / Please fill required fields.'); return; }
+    const form = {
+      nameEn, nameJa: document.getElementById('r-nameja').value.trim(),
+      abbr: document.getElementById('r-abbr').value.trim(),
+      cas: document.getElementById('r-cas').value.trim(),
+      catalog: document.getElementById('r-catalog').value.trim(),
+      lot: document.getElementById('r-lot').value.trim(),
+      supplier: document.getElementById('r-supplier').value.trim(),
+      category, dangerClass: document.getElementById('r-dangerclass').value,
+      building: document.getElementById('r-building').value,
+      room: document.getElementById('r-room').value,
+      place: document.getElementById('r-place').value,
+      storageTemp: document.getElementById('r-storagetemp').value,
+      receivedDate: document.getElementById('r-received').value,
+      expiryDate: document.getElementById('r-expiry').value,
+      amount, unit: document.getElementById('r-unit').value,
+      registrant: document.getElementById('r-registrant').value.trim(),
+      note: document.getElementById('r-note').value.trim()
+    };
+    const btn = document.getElementById('r-submit');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 登録中… / Saving…';
+    google.script.run.withSuccessHandler(resultStr=>{
+      const result = JSON.parse(resultStr);
+      btn.disabled = false; btn.textContent = '登録してQRを発行 / Register & issue QR';
+      const r = {
+        id:result.ID, nameEn:result.NameEN, nameJa:result.NameJA, abbr:result.Abbr, cas:result.CAS,
+        catalog:result.Catalog, lot:result.Lot, supplier:result.Supplier,
+        category:result.Category, dangerClass:result.DangerClass,
+        building:result.Building, room:result.Room, place:result.Place, storageTemp:result.StorageTemp,
+        receivedDate:result.ReceivedDate, expiryDate:result.ExpiryDate,
+        initialAmount:result.InitialAmount, currentAmount:result.CurrentAmount, unit:result.Unit,
+        registrant:result.Registrant, serial:result.Serial, drugSerial:result.DrugSerial, note:result.Note
+      };
+      db.reagents[r.id] = Object.assign(r, {logs:[]});
+      renderLabelCard(r);
+      document.getElementById('form-register').reset();
+      document.getElementById('r-received').value = todayStr();
+      document.getElementById('dangerclass-field').style.display = 'none';
+      document.getElementById('r-cas-result').textContent = '';
+      fillLocationSelects(); fillCategorySelect();
+      populateRegisterHelpers();
+      toast(`登録しました / Registered: ${r.id}`);
+    }).withFailureHandler(err=>{
+      btn.disabled = false; btn.textContent = '登録してQRを発行 / Register & issue QR';
+      toast('登録エラー / Error: ' + (err.message||err));
+    }).registerReagent(form);
+  });
+
+  function renderLabelCard(r, targetId, suffix){
+    targetId = targetId || 'register-result';
+    suffix = suffix || '';
+    const wrap = document.getElementById(targetId);
+    const uid = r.id + suffix;
+    const nameJaHtml = r.nameJa ? ('<span class="ja">' + esc(r.nameJa) + '</span>') : '';
+    const dangerClassHtml = r.dangerClass ? ('<span class="pill-plain">' + esc(r.dangerClass) + '</span>') : '';
+    wrap.innerHTML = `
+      <h2 class="rq-h" style="margin-top:22px;">発行されたラベル<small>Issued label</small></h2>
+      <div class="rq-field" style="max-width:220px;"><label>ラベルサイズ / Label size</label>
+        <select id="size-${uid}">
+          <option value="23x23">23 × 23 mm</option>
+          <option value="40x30">40 × 30 mm</option>
+          <option value="70x42">70 × 42 mm（標準シール）</option>
+          <option value="29x90">29 × 90 mm（DYMOなど）</option>
+          <option value="38x90">38 × 90 mm</option>
+          <option value="50x30">50 × 30 mm（小型）</option>
+          <option value="100x148">100 × 148 mm（はがき大）</option>
+          <option value="a4">A4（バインダー保管用 / binder sheet）</option>
+        </select>
+      </div>
+      <div class="label-card" id="label-${uid}">
+        <div class="label-stripe"></div>
+        <div class="label-body">
+          <div class="label-id">ID: ${esc(r.id)}</div>
+          <div class="label-name">${esc(r.nameEn)}${nameJaHtml}</div>
+          <div class="label-row">${pillHtml(r.category)}${dangerClassHtml}</div>
+          <div class="label-meta">CAS: ${esc(r.cas)||'—'}　ロット/Lot: ${esc(r.lot)||'—'}</div>
+          <div class="label-meta">保管場所/Location: ${esc(r.building)} ${esc(r.room)} ${esc(r.place)}${r.storageTemp?('　('+esc(r.storageTemp)+')'):''}</div>
+          <div class="label-meta">初期量/Initial: ${r.initialAmount} ${esc(r.unit)}　搬入日/Received: ${esc(r.receivedDate)}</div>
+          <div class="label-meta">有効期限/Expiry: ${esc(r.expiryDate)||'—'}　${esc(r.abbr||r.nameEn)}の${r.drugSerial}本目 / unit #${r.drugSerial}</div>
+          <div class="label-qr" id="qr-${uid}"></div>
+          <div class="label-perf"></div>
+        </div>
+        <div class="label-foot"><span>登録者/by: ${esc(r.registrant)}</span><span>${esc(r.id)}</span></div>
+      </div>
+      <div class="rq-btn-row">
+        <button class="rq-btn" id="btn-dl-${uid}">QR画像を保存 / Save QR image</button>
+        <button class="rq-btn secondary" id="btn-print-${uid}">印刷する / Print</button>
+      </div>
+    `;
+    const qrText = window.__WEBAPP_URL__ ? (window.__WEBAPP_URL__ + '?id=' + encodeURIComponent(r.id)) : String(r.id);
+    new QRCode(document.getElementById('qr-'+uid), { text:qrText, width:130, height:130, colorDark:'#1B2430', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
+    setTimeout(()=>{
+      const qrImgEl = document.querySelector('#qr-'+uid+' img, #qr-'+uid+' canvas');
+      document.getElementById('btn-dl-'+uid).addEventListener('click', ()=>{
+        const dataUrl = qrImgEl.tagName==='CANVAS' ? qrImgEl.toDataURL('image/png') : qrImgEl.src;
+        const a = document.createElement('a'); a.href=dataUrl; a.download=`label-${r.id}.png`; a.click();
+      });
+    }, 100);
+    document.getElementById('btn-print-'+uid).addEventListener('click', ()=>{
+      const card = document.getElementById('label-'+uid).outerHTML;
+      const sizeVal = document.getElementById('size-'+uid).value;
+      const allCss = Array.from(document.querySelectorAll('style')).map(s=>s.textContent).join('\n');
+      const w = window.open('', '_blank');
+      if(!w){ toast('ポップアップがブロックされました。 / Popup blocked.'); return; }
+      let pageCss, cardCss;
+      if(sizeVal === 'a4'){
+        pageCss = '@page{ size: A4; margin: 20mm; }';
+        cardCss = '.label-card{ max-width: 100%; transform: scale(1.6); transform-origin: top left; }';
+      } else {
+        const size = sizeVal.split('x');
+        pageCss = `@page{ size: ${size[0]}mm ${size[1]}mm; margin: 2mm; }`;
+        cardCss = `.label-card{ width: ${size[0]}mm; max-width:none; }`;
+      }
+      w.document.write(`<html><head><title>${esc(r.id)}</title><style>${allCss}
+        body{ margin:0; background:#fff; }
+        ${pageCss}
+        ${cardCss}
+      </style></head><body>${card}</body></html>`);
+      w.document.close(); setTimeout(()=>w.print(), 400);
+    });
+  }
+
+  // ---------- usage ----------
+  function refreshDatalist(){
+    const list = document.getElementById('rq-datalist');
+    list.innerHTML = Object.values(db.reagents).map(r=>`<option value="${esc(r.id)} | ${esc(displayName(r))}">`).join('');
+  }
+  function extractIdFromScan(raw){
+    if(/^https?:\/\//i.test(raw)){
+      try{
+        const u = new URL(raw);
+        const idParam = u.searchParams.get('id');
+        if(idParam) return idParam;
+      }catch(e){ /* not a real URL, fall through */ }
+    }
+    return raw;
+  }
+  function resolveInput(raw){
+    const val = extractIdFromScan(raw.trim());
+    if(!val) return null;
+    if(val.includes('|')){ const id = val.split('|')[0].trim(); if(db.reagents[id]) return db.reagents[id]; }
+    if(db.reagents[val]) return db.reagents[val];
+    const lower = val.toLowerCase();
+    const matches = Object.values(db.reagents).filter(r=> (r.nameEn||'').toLowerCase()===lower || (r.nameJa||'')===val || (r.abbr||'').toLowerCase()===lower);
+    if(matches.length===1) return matches[0];
+    if(matches.length>1){ toast('複数候補があります。 / Multiple matches.'); return null; }
+    const partial = Object.values(db.reagents).filter(r=> (r.nameEn||'').toLowerCase().includes(lower) || (r.nameJa||'').includes(val));
+    if(partial.length===1) return partial[0];
+    return null;
+  }
+  const scanInput = document.getElementById('scan-input');
+  scanInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); handleScan(scanInput.value); } });
+  function handleScan(raw){
+    const r = resolveInput(raw);
+    if(!r){ toast('該当する試薬が見つかりません。 / No matching reagent.'); return; }
+    renderUsageForm(r); scanInput.value = '';
+  }
+
+  function renderUsageForm(r){
+    const wrap = document.getElementById('usage-found');
+    const exp = expiryStatus(r.expiryDate);
+    wrap.innerHTML = `
+      <div class="rq-card" style="border-left:4px solid var(--ink);">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div><div class="mono-id" style="font-size:16px;">ID: ${esc(r.id)}</div><div style="font-weight:700;font-size:16px;">${esc(displayName(r))}</div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${pillHtml(r.category)}<span class="pill pill-${exp.cls}">${exp.label}</span></div>
+        </div>
+        <div class="label-meta">保管場所/Location: ${esc(r.building)} ${esc(r.room)} ${esc(r.place)}${r.storageTemp?('　('+esc(r.storageTemp)+')'):''} <button type="button" class="loc-link" id="usage-map-link">📍地図/map</button>　現在の残量/Current: <strong>${r.currentAmount} ${esc(r.unit)}</strong></div>
+        <form id="form-usage" style="margin-top:14px;">
+          <div class="rq-grid">
+            <div class="rq-field"><label>使用者 <span class="en">User</span> <span class="req">*</span></label><input type="text" id="u-user" required></div>
+            <div class="rq-field"><label>使用日 <span class="en">Date</span> <span class="req">*</span></label><input type="date" id="u-date" required value="${todayStr()}"></div>
+            <div class="rq-field"><label>使用量 <span class="en">Amount used</span> <span class="req">*</span></label><input type="number" id="u-amount" step="any" min="0" required></div>
+            <div class="rq-field"><label>用途/メモ <span class="en">Note</span></label><input type="text" id="u-note"></div>
+          </div>
+          <label class="done-check" style="justify-content:flex-start;margin-bottom:10px;"><input type="checkbox" id="u-done"${r.done?' checked':''}> 使用済みにする（これ以上使わない） / Mark as used up</label>
+          <div class="rq-btn-row">
+            <button type="submit" class="rq-btn" id="u-submit">記録して残量を更新 / Save &amp; update</button>
+            <button type="button" class="rq-btn secondary" id="u-cancel">キャンセル / Cancel</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.getElementById('usage-map-link').addEventListener('click', ()=> showMapModal(r.building, r.room, r.place));
+    document.getElementById('u-cancel').addEventListener('click', ()=>{ wrap.innerHTML=''; scanInput.focus(); });
+    document.getElementById('u-amount').addEventListener('input', e=>{
+      const amount = parseFloat(e.target.value);
+      if(!isNaN(amount) && amount >= r.currentAmount) document.getElementById('u-done').checked = true;
+    });
+    document.getElementById('form-usage').addEventListener('submit', e=>{
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('u-amount').value);
+      const user = document.getElementById('u-user').value.trim();
+      if(!user || isNaN(amount) || amount<0){ toast('使用者と使用量を確認してください。 / Check user and amount.'); return; }
+      if(amount > r.currentAmount && !confirm('使用量が残量を超えています。続行しますか？\\nAmount exceeds remaining stock. Continue?')) return;
+      const done = document.getElementById('u-done').checked;
+      const usage = { date:document.getElementById('u-date').value, user, amount, note:document.getElementById('u-note').value.trim(), done };
+      const btn = document.getElementById('u-submit');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 保存中… / Saving…';
+      google.script.run.withSuccessHandler(resStr=>{
+        const res = JSON.parse(resStr);
+        r.currentAmount = res.currentAmount;
+        r.done = res.done;
+        r.logs.unshift({date:usage.date,user,amount,remainingAfter:res.currentAmount,note:usage.note,ts:Date.now()});
+        toast(`記録しました。残量/remaining: ${res.currentAmount} ${res.unit}`);
+        wrap.innerHTML = ''; scanInput.focus();
+      }).withFailureHandler(err=>{
+        btn.disabled = false; btn.textContent = '記録して残量を更新 / Save & update';
+        toast('エラー / Error: ' + (err.message||err));
+      }).recordUsage(r.id, usage);
+    });
+  }
+
+  // ---------- inventory ----------
+  let invView = 'list';
+  let invSortDir = 'asc';
+  document.getElementById('view-list').addEventListener('click', ()=>{ invView='list'; toggleViewBtns(); renderInventory(); });
+  document.getElementById('view-group').addEventListener('click', ()=>{ invView='group'; toggleViewBtns(); renderInventory(); });
+  document.getElementById('btn-refresh').addEventListener('click', ()=> loadAll(renderInventory));
+  document.getElementById('btn-sort-id').addEventListener('click', ()=>{
+    invSortDir = invSortDir === 'asc' ? 'desc' : 'asc';
+    document.getElementById('btn-sort-id').textContent = invSortDir === 'asc' ? 'ID昇順 ▲ / ID ascending' : 'ID降順 ▼ / ID descending';
+    renderInventory();
+  });
+  function toggleViewBtns(){
+    document.getElementById('view-list').classList.toggle('active', invView==='list');
+    document.getElementById('view-group').classList.toggle('active', invView==='group');
+  }
+
+  function renderInventory(){
+    const dir = invSortDir === 'desc' ? -1 : 1;
+    const list = Object.values(db.reagents).sort((a,b)=> dir * ((parseFloat(a.id)||0) - (parseFloat(b.id)||0)));
+    renderAlerts(list);
+    const q = document.getElementById('inv-search').value.trim().toLowerCase();
+    const filtered = q ? list.filter(r=>
+      (r.nameEn||'').toLowerCase().includes(q) || (r.nameJa||'').includes(q) ||
+      (r.abbr||'').toLowerCase().includes(q) || String(r.id).toLowerCase().includes(q) ||
+      [r.building,r.room,r.place].join(' ').toLowerCase().includes(q)
+    ) : list;
+    if(invView==='group') renderGroupView(filtered); else renderListView(filtered, list.length);
+  }
+
+  function renderListView(filtered, totalCount){
+    const wrap = document.getElementById('inv-table-wrap');
+    if(filtered.length===0){
+      wrap.innerHTML = `<div class="rq-empty">${totalCount===0 ? 'まだ試薬が登録されていません。<br>No reagents registered yet.' : '該当する試薬が見つかりません。 / No matches.'}</div>`;
+      return;
+    }
+    const rows = filtered.map(r=>{
+      const exp = expiryStatus(r.expiryDate), low = lowStock(r);
+      const lowHtml = low ? '<span class="pill pill-soon">低/low</span>' : '';
+      const rowClass = r.done ? 'row-link row-done' : 'row-link';
+      const checkedAttr = r.done ? ' checked' : '';
+      return '<tr class="' + rowClass + '" data-id="' + esc(r.id) + '">' +
+        '<td class="mono-id">' + esc(r.id) + '</td><td>' + esc(displayName(r)) + '</td>' +
+        '<td>' + pillHtml(r.category) + '</td>' +
+        '<td>' + r.currentAmount + ' ' + esc(r.unit) + ' ' + lowHtml + '</td>' +
+        '<td>' + esc(r.building) + ' ' + esc(r.room) + ' ' + esc(r.place) + '</td>' +
+        '<td>' + esc(r.storageTemp) + '</td>' +
+        '<td><span class="pill pill-' + exp.cls + '">' + exp.label + '</span></td>' +
+        '<td><input type="checkbox" class="done-toggle" data-id="' + esc(r.id) + '"' + checkedAttr + '></td>' +
+        '<td><button class="small-link" data-id="' + esc(r.id) + '">詳細/Detail</button></td></tr>';
+    }).join('');
+    wrap.innerHTML = `
+      <table class="rq-table">
+        <thead><tr><th>ID</th><th>薬品名/Name</th><th>区分/Class</th><th>残量/Remaining</th><th>保管場所/Location</th><th>温度/Temp</th><th>有効期限/Expiry</th><th>使用済み/Done</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    wrap.querySelectorAll('.done-toggle').forEach(cb=>{
+      cb.addEventListener('click', e=> e.stopPropagation());
+      cb.addEventListener('change', e=>{
+        e.stopPropagation();
+        const id = cb.dataset.id, r = db.reagents[id], done = cb.checked;
+        google.script.run.withSuccessHandler(()=>{
+          r.done = done;
+          renderInventory();
+        }).withFailureHandler(err=>{
+          cb.checked = !done;
+          toast('エラー / Error: ' + (err.message||err));
+        }).updateReagentMeta(id, { done });
+      });
+    });
+    wrap.querySelectorAll('[data-id]:not(.done-toggle)').forEach(el=> el.addEventListener('click', ()=> openDetail(el.dataset.id)));
+  }
+
+  function renderGroupView(filtered){
+    const groups = {};
+    filtered.forEach(r=>{
+      const key = groupKey(r);
+      if(!groups[key]) groups[key] = { label:r.abbr||r.nameEn||r.nameJa, items:[] };
+      groups[key].items.push(r);
+    });
+    const wrap = document.getElementById('inv-table-wrap');
+    const keys = Object.keys(groups).sort((a,b)=> groups[a].label.localeCompare(groups[b].label,'ja'));
+    if(keys.length===0){ wrap.innerHTML = '<div class="rq-empty">該当する試薬が見つかりません。 / No matches.</div>'; return; }
+    const rows = keys.map(k=>{
+      const g = groups[k];
+      const inStock = g.items.filter(r=> !r.done && r.currentAmount>0).length;
+      const unit = g.items[0].unit, sameUnit = g.items.every(r=>r.unit===unit);
+      const totalRemain = g.items.reduce((s,r)=>s+(r.currentAmount||0),0);
+      const totalCell = sameUnit ? (totalRemain.toFixed(3).replace(/\.?0+$/,'') + ' ' + esc(unit)) : '(単位混在/mixed)';
+      return '<tr class="row-link" data-group="' + esc(k) + '">' +
+        '<td>' + esc(g.label) + '</td><td>' + inStock + ' / ' + g.items.length + '</td><td>' + g.items.length + '</td>' +
+        '<td>' + totalCell + '</td>' +
+        '<td><button class="small-link" data-group="' + esc(k) + '">内訳/Breakdown</button></td></tr>';
+    }).join('');
+    wrap.innerHTML = `
+      <table class="rq-table">
+        <thead><tr><th>薬品/Drug</th><th>在庫本数/In stock</th><th>通算/Total ever</th><th>残量合計*/Total remaining*</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="scan-hint" style="margin-top:8px;">*略称または英語名でグループ化。単位が異なると合計は表示されません。<br>*Grouped by abbreviation or English name; totals hidden when units differ.</div>`;
+    wrap.querySelectorAll('[data-group]').forEach(el=> el.addEventListener('click', ()=> openGroupDetail(el.dataset.group, groups[el.dataset.group])));
+  }
+
+  function openGroupDetail(key, g){
+    const rows = g.items.sort((a,b)=>a.drugSerial-b.drugSerial).map(r=>{
+      const exp = expiryStatus(r.expiryDate);
+      const rowClass = r.done ? ' class="row-done"' : '';
+      return '<tr' + rowClass + '><td class="mono-id">' + esc(r.id) + '</td><td>' + r.drugSerial + '</td><td>' + r.currentAmount + ' ' + esc(r.unit) + '</td>' +
+        '<td>' + esc(r.building) + ' ' + esc(r.room) + ' ' + esc(r.place) + '</td><td><span class="pill pill-' + exp.cls + '">' + exp.label + '</span></td>' +
+        '<td><button class="small-link" data-id="' + esc(r.id) + '">詳細/Detail</button></td></tr>';
+    }).join('');
+    document.getElementById('rq-modal').innerHTML = `
+      <button class="rq-modal-close" id="grp-close">✕</button>
+      <h2 class="rq-h">${esc(g.label)}<small>内訳 / Breakdown (${g.items.length})</small></h2>
+      <table class="rq-table">
+        <thead><tr><th>ID</th><th>#</th><th>残量/Remaining</th><th>保管場所/Location</th><th>有効期限/Expiry</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    document.getElementById('rq-modal-overlay').classList.add('show');
+    document.getElementById('grp-close').addEventListener('click', ()=> document.getElementById('rq-modal-overlay').classList.remove('show'));
+    document.getElementById('rq-modal').querySelectorAll('[data-id]').forEach(el=> el.addEventListener('click', ()=> openDetail(el.dataset.id)));
+  }
+
+  function renderAlerts(list){
+    const expired = list.filter(r=> daysUntil(r.expiryDate)!==null && daysUntil(r.expiryDate)<0);
+    const soon = list.filter(r=>{ const d=daysUntil(r.expiryDate); return d!==null && d>=0 && d<=30; });
+    const low = list.filter(lowStock);
+    const bar = document.getElementById('alert-bar'); let chips = '';
+    if(expired.length) chips += `<span class="alert-chip danger" id="alert-expired">期限切れ/Expired ${expired.length}</span>`;
+    if(soon.length) chips += `<span class="alert-chip warn" id="alert-soon">期限間近/Soon ${soon.length}</span>`;
+    if(low.length) chips += `<span class="alert-chip warn" id="alert-low">残量少/Low ${low.length}</span>`;
+    bar.innerHTML = chips;
+    if(expired.length) document.getElementById('alert-expired').addEventListener('click', ()=>{invView='list';toggleViewBtns();renderListView(expired,list.length);});
+    if(soon.length) document.getElementById('alert-soon').addEventListener('click', ()=>{invView='list';toggleViewBtns();renderListView(soon,list.length);});
+    if(low.length) document.getElementById('alert-low').addEventListener('click', ()=>{invView='list';toggleViewBtns();renderListView(low,list.length);});
+  }
+
+  document.getElementById('inv-search').addEventListener('input', renderInventory);
+  document.getElementById('btn-export-report').addEventListener('click', ()=>{
+    const btn = document.getElementById('btn-export-report');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 作成中… / Building…';
+    google.script.run.withSuccessHandler(resStr=>{
+      const res = JSON.parse(resStr);
+      btn.disabled = false; btn.textContent = '年次報告シートを作成 / Build annual report sheet';
+      toast('シート「' + res.individual.sheetName + '」と「' + res.summary.sheetName + '」を作成しました。スプレッドシートを開いてご確認ください。');
+    }).withFailureHandler(err=>{
+      btn.disabled = false; btn.textContent = '年次報告シートを作成 / Build annual report sheet';
+      toast('エラー / Error: ' + (err.message||err));
+    }).exportAnnualReport();
+  });
+
+  function openDetail(id){
+    const r = db.reagents[id];
+    if(!r) return;
+    const exp = expiryStatus(r.expiryDate);
+    const dangerClassHtml = r.dangerClass ? ('<span class="pill-plain">' + esc(r.dangerClass) + '</span>') : '';
+    let logsHtml;
+    if(r.logs.length === 0){
+      logsHtml = '<div class="rq-empty">使用記録はまだありません。 / No usage logs yet.</div>';
+    } else {
+      const logRows = r.logs.map(l=>
+        '<tr><td>' + esc(l.date) + '</td><td>' + esc(l.user) + '</td><td>' + l.amount + ' ' + esc(r.unit) + '</td><td>' + l.remainingAfter + ' ' + esc(r.unit) + '</td><td>' + esc(l.note) + '</td></tr>'
+      ).join('');
+      logsHtml = '<table class="rq-table">' +
+        '<thead><tr><th>日付/Date</th><th>使用者/User</th><th>使用量/Amount</th><th>残量/Remaining</th><th>メモ/Note</th></tr></thead>' +
+        '<tbody>' + logRows + '</tbody></table>';
+    }
+    document.getElementById('rq-modal').innerHTML = `
+      <button class="rq-modal-close" id="detail-close">✕</button>
+      <div class="mono-id" style="font-size:16px;">ID: ${esc(r.id)}</div>
+      <h2 style="margin:4px 0 12px;font-size:18px;">${esc(displayName(r))}</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+        ${pillHtml(r.category)}
+        ${dangerClassHtml}
+        <span class="pill pill-${exp.cls}">${exp.label}</span>
+        <label class="done-check"><input type="checkbox" id="d-done"${r.done?' checked':''}> 使用済み / Done</label>
+      </div>
+      <div class="rq-grid" style="margin-bottom:6px;">
+        <div class="rq-field"><label>建物/Building</label><select id="d-building"></select></div>
+        <div class="rq-field"><label>室番号/Room</label><select id="d-room"></select></div>
+        <div class="rq-field"><label>場所/Place</label><select id="d-place"></select></div>
+        <div class="rq-field"><label>保存温度/Temp</label><select id="d-storagetemp">
+          <option value="">指定なし / not set</option>
+          <option value="室温">室温 / Room temp</option>
+          <option value="4℃">4℃</option>
+          <option value="-20℃">-20℃</option>
+          <option value="-80℃">-80℃</option>
+        </select></div>
+        <div class="rq-field"><label>有効期限/Expiry</label><input type="date" id="d-expiry" value="${esc(r.expiryDate)}"></div>
+      </div>
+      <button type="button" class="loc-link" id="detail-map-link" style="margin-bottom:10px;">📍地図で見る / View map</button>
+      <div class="rq-field"><label>備考/Notes</label><input type="text" id="d-note" value="${esc(r.note)}"></div>
+      <div class="label-meta" style="margin-bottom:10px;">
+        CAS: ${esc(r.cas)||'—'}　ロット/Lot: ${esc(r.lot)||'—'}　購入元/Supplier: ${esc(r.supplier)||'—'}<br>
+        搬入日/Received: ${esc(r.receivedDate)}　登録者/By: ${esc(r.registrant)}<br>
+        初期量/Initial: ${r.initialAmount} ${esc(r.unit)}　現在の残量/Current: <strong>${r.currentAmount} ${esc(r.unit)}</strong>　(${esc(r.abbr||r.nameEn)}の${r.drugSerial}本目/unit #${r.drugSerial})
+      </div>
+      <div class="rq-btn-row" style="margin-bottom:14px;">
+        <button class="rq-btn secondary" id="btn-save-detail">変更を保存/Save changes</button>
+        <button class="rq-btn secondary" id="btn-reissue-qr">QRコードを再発行/Reissue QR</button>
+      </div>
+      <div id="detail-label-area"></div>
+      <h2 class="rq-h">使用履歴 / Usage history (${r.logs.length})</h2>
+      ${logsHtml}
+    `;
+    const db_=document.getElementById('d-building'), dr_=document.getElementById('d-room'), dp_=document.getElementById('d-place');
+    const buildingOpts = db.locations.Building.map(v=> '<option' + (v===r.building?' selected':'') + '>' + esc(v) + '</option>').join('');
+    const roomOpts = db.locations.Room.map(v=> '<option' + (v===r.room?' selected':'') + '>' + esc(v) + '</option>').join('');
+    const placeOpts = db.locations.Place.map(v=> '<option' + (v===r.place?' selected':'') + '>' + esc(v) + '</option>').join('');
+    db_.innerHTML = buildingOpts;
+    dr_.innerHTML = '<option value="">—</option>' + roomOpts;
+    dp_.innerHTML = placeOpts;
+    document.getElementById('d-storagetemp').value = r.storageTemp || '';
+    document.getElementById('rq-modal-overlay').classList.add('show');
+    document.getElementById('detail-close').addEventListener('click', ()=>{
+      document.getElementById('rq-modal-overlay').classList.remove('show'); renderInventory();
+    });
+    document.getElementById('detail-map-link').addEventListener('click', ()=> showMapModal(db_.value, dr_.value, dp_.value));
+    document.getElementById('btn-reissue-qr').addEventListener('click', ()=>{
+      renderLabelCard(r, 'detail-label-area', '-reissue');
+    });
+    document.getElementById('btn-save-detail').addEventListener('click', ()=>{
+      const updates = { building:db_.value, room:dr_.value, place:dp_.value, storageTemp:document.getElementById('d-storagetemp').value, expiryDate:document.getElementById('d-expiry').value, note:document.getElementById('d-note').value.trim(), done:document.getElementById('d-done').checked };
+      google.script.run.withSuccessHandler(()=>{
+        Object.assign(r, updates);
+        toast('更新しました。 / Updated.');
+        renderInventory();
+      }).withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err))).updateReagentMeta(id, updates);
+    });
+  }
+
+  // ---------- floor maps ----------
+  function loadMaps(cb){
+    google.script.run.withSuccessHandler(str=>{
+      const d = JSON.parse(str);
+      db.maps = d.maps; db.pins = d.pins;
+      if(cb) cb();
+    }).withFailureHandler(err=> toast('地図の読み込みエラー / Map load error: ' + (err.message||err))).getMaps();
+  }
+  function findMap(building, room){
+    return db.maps.find(m=> m.Building===building && (m.Room||'')===(room||''));
+  }
+  function pinsFor(building, room){
+    return db.pins.filter(p=> p.Building===building && (p.Room||'')===(room||''));
+  }
+  function showMapModal(building, room, highlightPlace){
+    const map = findMap(building, room);
+    document.getElementById('rq-modal').innerHTML = `
+      <button class="rq-modal-close" id="map-modal-close">✕</button>
+      <h2 class="rq-h">${esc(building)} ${esc(room)}<small>Floor map</small></h2>
+      <div id="map-modal-body"></div>
+    `;
+    document.getElementById('rq-modal-overlay').classList.add('show');
+    document.getElementById('map-modal-close').addEventListener('click', ()=> document.getElementById('rq-modal-overlay').classList.remove('show'));
+    const body = document.getElementById('map-modal-body');
+    if(!map){
+      body.innerHTML = `<div class="rq-empty">この建物・室の地図はまだ登録されていません。「設定」タブから登録できます。<br>No map registered yet for this building/room — add one from the Settings tab.</div>`;
+      return;
+    }
+    const pins = pinsFor(building, room);
+    const pinsHtml = pins.map(p=>
+      '<div class="map-pin' + (p.Place===highlightPlace?' highlight':'') + '" style="left:' + p.X + '%;top:' + p.Y + '%;"></div>' +
+      '<div class="map-pin-label" style="left:' + p.X + '%;top:' + p.Y + '%;">' + esc(p.Place) + '</div>'
+    ).join('');
+    body.innerHTML = `<div class="map-wrap"><img src="${esc(map.ImageUrl)}" onerror="this.outerHTML='<div class=&quot;map-error&quot;>画像を読み込めませんでした。共有設定とURLをご確認ください。<br>Could not load the image — check sharing settings and URL.</div>'">${pinsHtml}</div>`;
+  }
+  document.getElementById('r-map-link').addEventListener('click', ()=>{
+    showMapModal(document.getElementById('r-building').value, document.getElementById('r-room').value, document.getElementById('r-place').value);
+  });
+
+  // ---------- settings ----------
+  function renderSettings(){
+    renderCategories();
+    renderLocCol('Building', '建物 / Building');
+    renderLocCol('Room', '室番号 / Room');
+    renderLocCol('Place', '場所 / Location detail');
+    renderMembers();
+    renderAdmins();
+    fillMapSelectors();
+  }
+
+  function renderCategories(){
+    document.getElementById('cat-chips').innerHTML = db.categories.map(c=>
+      `<span class="chip">${esc(c.Code)} — ${esc(c.LabelJA)}/${esc(c.LabelEN)}<button data-code="${esc(c.Code)}">✕</button></span>`
+    ).join('') || '<span class="scan-hint">(なし/none)</span>';
+    document.querySelectorAll('#cat-chips button[data-code]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        google.script.run.withSuccessHandler(str=>{ db.categories = JSON.parse(str); renderCategories(); fillCategorySelect(); renderLegend(); })
+          .withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err)))
+          .removeCategory(btn.dataset.code);
+      });
+    });
+  }
+  document.getElementById('cat-add').addEventListener('click', ()=>{
+    const code = document.getElementById('cat-code').value.trim();
+    const ja = document.getElementById('cat-ja').value.trim();
+    const en = document.getElementById('cat-en').value.trim();
+    if(!code){ toast('コードを入力してください。 / Code is required.'); return; }
+    google.script.run.withSuccessHandler(str=>{
+      db.categories = JSON.parse(str);
+      document.getElementById('cat-code').value=''; document.getElementById('cat-ja').value=''; document.getElementById('cat-en').value='';
+      renderCategories(); fillCategorySelect(); renderLegend();
+    }).withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err))).addCategory(code, ja, en);
+  });
+
+  function renderLocCol(type, title){
+    const elId = 'loc-' + type;
+    const el = document.getElementById(elId);
+    const chipsHtml = (db.locations[type]||[]).map(v=>
+      '<span class="chip">' + esc(v) + '<button data-type="' + type + '" data-v="' + esc(v) + '">✕</button></span>'
+    ).join('') || '<span class="scan-hint">(なし/none)</span>';
+    el.innerHTML = `
+      <h3>${title}</h3>
+      <div id="${elId}-chips">${chipsHtml}</div>
+      <div class="loc-add"><input type="text" id="${elId}-input" placeholder="追加 / add"><button class="rq-btn secondary" id="${elId}-add" style="padding:7px 12px;">追加/Add</button></div>
+    `;
+    el.querySelectorAll('button[data-type]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        google.script.run.withSuccessHandler(locsStr=>{ db.locations = JSON.parse(locsStr); renderSettings(); fillLocationSelects(); })
+          .withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err)))
+          .removeLocation(btn.dataset.type, btn.dataset.v);
+      });
+    });
+    document.getElementById(`${elId}-add`).addEventListener('click', ()=>{
+      const input = document.getElementById(`${elId}-input`);
+      const v = input.value.trim();
+      if(!v) return;
+      google.script.run.withSuccessHandler(locsStr=>{ db.locations = JSON.parse(locsStr); input.value=''; renderSettings(); fillLocationSelects(); })
+        .withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err)))
+        .addLocation(type, v);
+    });
+  }
+
+  function renderMembers(){
+    document.getElementById('mem-chips').innerHTML = db.members.map(m=>
+      `<span class="chip">${esc(m)}<button data-email="${esc(m)}">✕</button></span>`
+    ).join('') || '<span class="scan-hint">(なし/none)</span>';
+    document.querySelectorAll('#mem-chips button[data-email]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(!confirm(`${btn.dataset.email} のアクセス権を削除しますか？ / Remove access for this email?`)) return;
+        google.script.run.withSuccessHandler(str=>{ db.members = JSON.parse(str); renderMembers(); })
+          .withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err)))
+          .removeMember(btn.dataset.email);
+      });
+    });
+  }
+  document.getElementById('mem-add').addEventListener('click', ()=>{
+    const input = document.getElementById('mem-email');
+    const v = input.value.trim();
+    if(!v) return;
+    google.script.run.withSuccessHandler(str=>{ db.members = JSON.parse(str); input.value=''; renderMembers(); })
+      .withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err)))
+      .addMember(v);
+  });
+
+  function renderAdmins(){
+    document.getElementById('adm-chips').innerHTML = db.admins.map(m=>
+      `<span class="chip">${esc(m)}<button data-email="${esc(m)}">✕</button></span>`
+    ).join('') || '<span class="scan-hint">(なし/none)</span>';
+    document.querySelectorAll('#adm-chips button[data-email]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(!confirm(`${btn.dataset.email} の管理者権限を削除しますか？ / Remove admin access for this email?`)) return;
+        google.script.run.withSuccessHandler(str=>{ db.admins = JSON.parse(str); renderAdmins(); })
+          .withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err)))
+          .removeAdmin(btn.dataset.email);
+      });
+    });
+  }
+  document.getElementById('adm-add').addEventListener('click', ()=>{
+    const input = document.getElementById('adm-email');
+    const v = input.value.trim();
+    if(!v) return;
+    google.script.run.withSuccessHandler(str=>{ db.admins = JSON.parse(str); input.value=''; renderAdmins(); })
+      .withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err)))
+      .addAdmin(v);
+  });
+
+  function toDirectImageUrl(url){
+    url = (url || '').trim();
+    let m = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if(m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600';
+    m = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if(m && url.indexOf('drive.google.com') !== -1) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600';
+    return url;
+  }
+
+  // ---------- floor map editor (Settings tab) ----------
+  function fillMapSelectors(){
+    const b = document.getElementById('map-building'), r = document.getElementById('map-room');
+    b.innerHTML = db.locations.Building.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    r.innerHTML = '<option value="">—</option>' + db.locations.Room.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    renderMapEditor();
+  }
+  document.getElementById('map-building').addEventListener('change', renderMapEditor);
+  document.getElementById('map-room').addEventListener('change', renderMapEditor);
+  const DROPZONE_DEFAULT_TEXT = '画像をここにドラッグ＆ドロップ、またはクリックして選択<br>Drag &amp; drop an image here, or click to choose a file';
+  const dropzone = document.getElementById('map-dropzone');
+  const dropzoneText = document.getElementById('map-dropzone-text');
+  const fileInput = document.getElementById('map-file-input');
+  dropzone.addEventListener('click', ()=> fileInput.click());
+  dropzone.addEventListener('dragover', e=>{ e.preventDefault(); dropzone.style.background = '#eef3ee'; });
+  dropzone.addEventListener('dragleave', ()=>{ dropzone.style.background = '#fafaf8'; });
+  dropzone.addEventListener('drop', e=>{
+    e.preventDefault(); dropzone.style.background = '#fafaf8';
+    if(e.dataTransfer.files && e.dataTransfer.files[0]) handleMapFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e=>{
+    if(e.target.files && e.target.files[0]) handleMapFile(e.target.files[0]);
+    fileInput.value = '';
+  });
+
+  function compressImage(img, cb){
+    const maxDim = 1100;
+    let w = img.width, h = img.height;
+    if(w > maxDim || h > maxDim){
+      if(w > h){ h = Math.round(h * maxDim / w); w = maxDim; }
+      else { w = Math.round(w * maxDim / h); h = maxDim; }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    let quality = 0.7;
+    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+    while(dataUrl.length > 700000 && quality > 0.25){
+      quality -= 0.1;
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+    }
+    cb(dataUrl);
+  }
+
+  function handleMapFile(file){
+    const building = document.getElementById('map-building').value;
+    const room = document.getElementById('map-room').value;
+    if(!building){ toast('先に建物を選んでください。 / Choose a building first.'); return; }
+    if(!file.type || file.type.indexOf('image/') !== 0){ toast('画像ファイル（JPG/PNG）を選んでください。 / Please choose an image file.'); return; }
+    dropzoneText.innerHTML = '<span class="spinner"></span> 処理中… / Processing…';
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const img = new Image();
+      img.onload = function(){
+        compressImage(img, function(dataUrl){
+          google.script.run.withSuccessHandler(str=>{
+            const d = JSON.parse(str); db.maps = d.maps; db.pins = d.pins;
+            dropzoneText.innerHTML = DROPZONE_DEFAULT_TEXT;
+            toast('地図画像を保存しました。 / Map image saved.');
+            renderMapEditor();
+          }).withFailureHandler(err=>{
+            dropzoneText.innerHTML = DROPZONE_DEFAULT_TEXT;
+            toast('エラー / Error: ' + (err.message||err));
+          }).saveMapImageData(building, room, dataUrl);
+        });
+      };
+      img.onerror = function(){ dropzoneText.innerHTML = DROPZONE_DEFAULT_TEXT; toast('画像を読み込めませんでした。 / Could not read the image.'); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('map-save').addEventListener('click', ()=>{
+    const building = document.getElementById('map-building').value;
+    const room = document.getElementById('map-room').value;
+    let url = document.getElementById('map-url').value.trim();
+    if(!building || !url){ toast('建物と画像URLを入力してください。 / Building and image URL required.'); return; }
+    const direct = toDirectImageUrl(url);
+    if(direct !== url){ toast('Googleドライブの共有リンクを画像直リンクに変換しました。 / Converted the Drive share link to a direct image link.'); }
+    url = direct;
+    google.script.run.withSuccessHandler(str=>{
+      const d = JSON.parse(str); db.maps = d.maps; db.pins = d.pins;
+      toast('地図を保存しました。 / Map saved.');
+      renderMapEditor();
+    }).withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err))).saveMapImage(building, room, url);
+  });
+  function renderMapEditor(){
+    const building = document.getElementById('map-building').value;
+    const room = document.getElementById('map-room').value;
+    const map = findMap(building, room);
+    const editor = document.getElementById('map-editor');
+    const isPlainUrl = map && map.ImageUrl && /^https?:\/\//.test(map.ImageUrl);
+    document.getElementById('map-url').value = isPlainUrl ? map.ImageUrl : '';
+    if(!map){ editor.innerHTML = '<div class="rq-empty">この建物・室の地図はまだありません。上から画像をアップロードしてください。 / No map yet — upload an image above.</div>'; return; }
+    const pins = pinsFor(building, room);
+    const pinsHtml = pins.map(p=>
+      '<div class="map-pin" style="left:' + p.X + '%;top:' + p.Y + '%;" data-place="' + esc(p.Place) + '" title="' + esc(p.Place) + ' (クリックで削除/click to remove)"></div>' +
+      '<div class="map-pin-label" style="left:' + p.X + '%;top:' + p.Y + '%;">' + esc(p.Place) + '</div>'
+    ).join('');
+    editor.innerHTML = `<div class="map-wrap" id="map-click-area"><img src="${esc(map.ImageUrl)}" onerror="this.outerHTML='<div class=&quot;map-error&quot;>画像を読み込めませんでした。共有設定（リンクを知っている全員）とURLをご確認ください。<br>Could not load the image — check sharing settings (Anyone with the link) and URL.</div>'">${pinsHtml}</div>`;
+    const img = editor.querySelector('img');
+    img.addEventListener('click', e=>{
+      const rect = img.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+      const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+      const place = prompt('この位置の保管場所（Place）の名前を入力してください。\nEnter the Place name for this position:', db.locations.Place[0] || '');
+      if(!place) return;
+      google.script.run.withSuccessHandler(str=>{
+        const d = JSON.parse(str); db.maps = d.maps; db.pins = d.pins;
+        renderMapEditor();
+        toast('ピンを保存しました。 / Pin saved.');
+      }).withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err))).savePin(building, room, place, x, y);
+    });
+    editor.querySelectorAll('.map-pin').forEach(pinEl=>{
+      pinEl.addEventListener('click', e=>{
+        e.stopPropagation();
+        if(!confirm(`「${pinEl.dataset.place}」のピンを削除しますか？ / Remove this pin?`)) return;
+        google.script.run.withSuccessHandler(str=>{
+          const d = JSON.parse(str); db.maps = d.maps; db.pins = d.pins;
+          renderMapEditor();
+        }).withFailureHandler(err=> toast('エラー / Error: ' + (err.message||err))).removePin(building, room, pinEl.dataset.place);
+      });
+    });
+  }
+
+  // ---------- init ----------
+  loadAll(()=>{
+    fillLocationSelects(); fillCategorySelect(); refreshDatalist(); renderInventory(); populateRegisterHelpers();
+    if(!db.isAdmin){
+      const settingsTab = document.querySelector('.rq-tab[data-tab="settings"]');
+      if(settingsTab) settingsTab.style.display = 'none';
+    }
+    if(window.__INITIAL_ID__){
+      if(db.reagents[window.__INITIAL_ID__]) openDetail(window.__INITIAL_ID__);
+      else toast('ID「' + window.__INITIAL_ID__ + '」が見つかりません。 / ID not found.');
+    }
+  });
+})();
+</script>
+</body>
+</html>

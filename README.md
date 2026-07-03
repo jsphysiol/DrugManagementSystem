@@ -1,4 +1,4 @@
-# DrugManagementSystem
+# 試薬管理アプリ／DrugManagementSystem💊
 A laboratory reagent management app using GAS (Google App Script)
 GAS(Google App Script)を用いた研究室の試薬管理アプリ
 
@@ -20,12 +20,30 @@ GAS(Google App Script)を用いた研究室の試薬管理アプリ
 4. デプロイ
 5．URLを開くと使えます。
 
+## Screen 実際の画面
+### 【Register／新規登録画面】
+<img width="1038" height="1129" alt="image" src="https://github.com/user-attachments/assets/d0b1207f-71d5-4c23-becb-5621ef69d598" />
+
+### 【Usage／使用記録】
+<img width="367" height="214" alt="image" src="https://github.com/user-attachments/assets/d90a2423-b67a-45d9-aa03-42349bb77da1" />
+
+### 【Inventory／在庫一覧】
+<img width="1003" height="319" alt="image" src="https://github.com/user-attachments/assets/984accd9-13a7-472e-beaa-a070c4979097" />
+
+---
+
+使用記録も残ります📓
+
+<img width="622" height="710" alt="image" src="https://github.com/user-attachments/assets/8f1135e7-ee8e-4031-a157-7e315d230732" />
+
+
 ## Disclaimer
 This software is provided for research and educational purposes only.
 It is supplied "as is", without warranty of any kind.
 Users are responsible for verifying the accuracy of all data and ensuring that the software is suitable for their intended use.
 The authors accept no liability for any loss or damage arising from the use of this software.
 This software is intended as a laboratory inventory management aid and must not be considered the authoritative record of chemical inventories, regulatory compliance, or safety information. Users are responsible for verifying all inventory records and safety information.
+
 
 ## 免責事項
 本ソフトウェアは研究・教育目的で提供するものです。動作やデータの正確性を保証するものではありません。本ソフトウェアの利用により生じた直接的または間接的な損害について、作成者は一切の責任を負いません。利用者自身の責任において内容を確認の上、ご利用ください。

@@ -1,22 +1,23 @@
 # 試薬管理アプリ／DrugManagementSystem💊
-A laboratory reagent management app using GAS (Google App Script)
-GAS(Google App Script)を用いた研究室の試薬管理アプリ
+A laboratory reagent management app using GAS (Google App Script)  
+GAS(Google App Script)を用いた研究室の試薬管理アプリ  
+※本アプリはAIを用いて作成しました。
 
 ## How to use
 1. Create a new Google Spreadsheet and go to ‘Add-ons’ → ‘Apps Script’
 2. Create ‘Code.gs’ and ‘Index.html’ from File, then enter the code
-3. On line 11 of ‘Code.gs’: const SPREADSHEET_ID = ‘’, enter the string from
-   https://docs.google.com/spreadsheets/d/この部分/edit
-   ‘this part’ for the relevant spreadsheet, then save
+3. On line 11 of ‘Code.gs’: const SPREADSHEET_ID = ‘’, 
+   enter the string from: https://docs.google.com/spreadsheets/d/xxx/edit
+   ‘xxx’ for the relevant spreadsheet, then save
 4. Deploy
 5. Open the URL to start using it.
 
 ## 使い方
 1. Google SpreadSheetを新規作成し、「拡張機能」→「Apps Script」
 2. ファイルから「Code.gs」、「Index.html」を作成し、コードを入力する
-3. 「Code.gs」の11行目：const SPREADSHEET_ID = "" に当該スプレッドシートの、
-   https://docs.google.com/spreadsheets/d/この部分/edit
-   「この部分」の文字列を入れて保存
+3. 「Code.gs」の11行目：const SPREADSHEET_ID = "" に
+   当該スプレッドシートの、https://docs.google.com/spreadsheets/d/xxx/edit
+   「xxx」の文字列を入れて保存
 4. デプロイ
 5．URLを開くと使えます。
 
